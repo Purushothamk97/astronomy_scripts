@@ -5,7 +5,7 @@ YouTube-ready 1920x1080 astronomy videos from images + text. No ImageMagick requ
 ## Setup (one-time)
 
 ```bash
-pip install opencv-python pillow numpy imageio-ffmpeg
+pip install -r requirements.txt
 ```
 
 That's it. `imageio-ffmpeg` ships its own ffmpeg binary, so you don't need to install ffmpeg system-wide. (If you already have system ffmpeg on your PATH, the script will use that instead — slightly faster on Apple Silicon.)
@@ -32,13 +32,18 @@ Images can be any size or aspect ratio — they'll be center-cropped to 16:9. JP
 2. Replace `assets/music/background.mp3` if you want a different track.
 3. Open `content.csv` and write one row per slide:
    ```csv
-   image,text
-   nebula.jpg,The Orion Nebula is a stellar nursery 1344 light-years away.
-   eclipse.jpg,During a total solar eclipse the Moon perfectly covers the Sun.
+   image,date,text
+   nebula.jpg,January 10,The Orion Nebula is a stellar nursery 1344 light-years away.
+   eclipse.jpg,"August 2, 2027","A total solar eclipse crosses North Africa."
    ```
+   `date` is optional and appears as a heading above the text. Put any value
+   that contains a comma in "double quotes". A bad row stops the run with its
+   line number, so no event is silently dropped.
 4. Run:
    ```bash
    python make_video.py
+   python make_video.py --preview                                # fast draft
+   python make_video.py --csv jan.csv --output output/jan.mp4    # one file per month
    ```
 5. Upload `output/astronomy_video.mp4` to YouTube.
 
@@ -77,9 +82,11 @@ All knobs are at the top of `make_video.py`:
 | `KEN_BURNS_ZOOM`     | Zoom factor over a slide. `1.0` = static.            | `1.12`  |
 | `TRANSITION_TIME`    | Crossfade between slides (seconds).                  | `1.0`   |
 | `TEXT_FADE_IN`       | Text fade-in on each slide (seconds).                | `0.8`   |
+| `TEXT_FADE_OUT`      | Text fade-out before the next slide (seconds).       | `0.5`   |
+| `DATE_FONT_SIZE`     | Size of the date heading.                            | `72`    |
 | `FONT_SIZE`          | Text point size at 1920x1080.                        | `56`    |
 | `BACKDROP_OPACITY`   | 0-255. Higher = darker text bar.                     | `140`   |
-| `MUSIC_VOLUME`       | 0.0-1.0. `0.35` is comfortable background level.     | `0.35`  |
+| `MUSIC_LUFS`         | Music loudness. Higher (e.g. `-14`) is louder.       | `-16`   |
 | `H264_PRESET`        | `ultrafast`/`fast`/`medium`/`slow`. Speed vs quality.| `medium`|
 | `H264_CRF`           | Quality. Lower = better. 18-23 is the typical range. | `20`    |
 
